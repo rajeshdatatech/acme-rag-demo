@@ -1,0 +1,20 @@
+ACME CORPORATION — LAPTOP POLICY
+Effective: January 1, 2026
+
+1. ISSUING LAPTOPS
+All full-time employees receive a company laptop on their first day. Standard issue is a 14-inch laptop with 16 GB of memory and 512 GB of storage. Employees in engineering and data roles may request a higher-specification model with manager approval. Laptops remain the property of ACME and must be returned on the last day of employment.
+
+2. REQUESTING A NEW LAPTOP
+To request a new or replacement laptop, submit a hardware request through the IT portal, selecting "Laptop Request" and stating the business reason. Standard requests are fulfilled within 5 business days. New hire laptops are prepared before the start date and collected from IT on day one, or shipped to remote employees to arrive by the start date.
+
+3. REPLACEMENT CYCLE
+Company laptops are replaced every 3 years. IT will contact employees 30 days before their laptop is due for replacement to schedule the exchange. Employees may keep their existing laptop until the replacement is set up and their files are transferred. Early replacement is available if the laptop no longer meets the requirements of the employee's role, subject to manager approval.
+
+4. DAMAGE AND REPAIRS
+If your laptop breaks, contact the IT helpdesk immediately. IT will attempt remote diagnosis first. If the laptop cannot be repaired remotely, a loaner laptop will be provided within 1 business day while yours is repaired. Accidental damage is covered by ACME for the first incident. Repeated damage may be charged to the employee's department. Never attempt to repair a company laptop yourself or take it to an outside repair shop.
+
+5. LOSS AND THEFT
+Lost or stolen laptops must be reported to IT and your manager immediately, and to the police if stolen. IT will remotely lock and wipe the device to protect company data. Employees must enable disk encryption and automatic screen lock, which are configured by IT and must not be disabled.
+
+6. PERSONAL USE
+Limited personal use of a company laptop is permitted, provided it does not interfere with work or violate the data security policy. ACME may monitor company devices for security purposes. Personal files should be backed up separately, as they may be removed during repairs or replacement.

@@ -1,0 +1,20 @@
+ACME CORPORATION — VPN SETUP GUIDE
+Effective: January 1, 2026
+
+1. OVERVIEW
+The ACME virtual private network (VPN) allows employees to securely access internal systems — including email, file shares, and internal applications — from outside the office. All remote employees must use the VPN when accessing internal systems from home or while traveling. The VPN is not required for public websites or cloud applications such as email on a company phone.
+
+2. INSTALLING THE VPN
+ACME uses the GlobalProtect VPN client. On a company laptop, GlobalProtect is pre-installed. To connect, open GlobalProtect, enter the portal address vpn.acme.example.com, and sign in with your ACME username and password. You will then be prompted to approve the login with multi-factor authentication (MFA) on your phone. Once connected, the GlobalProtect icon in the menu bar or system tray will show a connected status.
+
+3. CONNECTING FROM HOME
+Before connecting to the VPN, make sure your home internet connection is working. Connect to the VPN before opening internal applications. For best performance, use a wired connection or sit close to your Wi-Fi router. Video calls should be made without the VPN where possible, as the VPN can slow down large file transfers and streaming.
+
+4. TROUBLESHOOTING
+If the VPN will not connect, first check that your internet connection works by opening a public website. Then restart the GlobalProtect client and try again. If you see an authentication error, confirm that your password has not expired and that you approved the MFA prompt. If the VPN connects but internal sites do not load, disconnect, wait one minute, and reconnect. Persistent issues should be reported to the IT helpdesk with the exact error message and the time of the failure.
+
+5. SECURITY RULES
+Never share your VPN login or MFA approval with anyone, including IT staff — IT will never ask for your password. Do not use the VPN on public Wi-Fi without first confirming the network name with the venue. Always disconnect from the VPN when you finish work, and lock your laptop when stepping away.
+
+6. SUPPORT
+VPN support is available from the IT helpdesk, Monday to Friday, 8:00 AM to 6:00 PM Central Time. For urgent access issues outside these hours, submit a high-priority ticket through the IT portal and the on-call engineer will respond within 2 hours.

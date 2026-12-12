@@ -1,0 +1,20 @@
+ACME CORPORATION — SOFTWARE INSTALLATION POLICY
+Effective: January 1, 2026
+
+1. APPROVED SOFTWARE
+ACME maintains a catalog of approved software that employees may install without additional approval, including Microsoft Office, Slack, Zoom, Google Chrome, and Visual Studio Code. Approved software can be installed directly from the company software portal on your laptop. Installing software from the portal does not require administrator rights or an IT ticket.
+
+2. REQUESTING NEW SOFTWARE
+Software that is not in the approved catalog requires a request through the IT portal, selecting "Software Request" and providing the business justification, the vendor name, and the estimated cost. IT reviews new software for security, licensing, and compatibility within 5 business days. Manager approval is required for paid software. Once approved, IT will add the software to the portal or install it remotely.
+
+3. SOFTWARE LICENSES
+All software used for ACME business must be properly licensed. Employees must not use personal licenses for work, share license keys, or install unlicensed or pirated software under any circumstances. License renewals are managed centrally by IT. If you receive a license expiry warning, contact the IT helpdesk rather than purchasing a renewal yourself.
+
+4. PROHIBITED SOFTWARE
+The following are prohibited on company laptops: peer-to-peer file sharing applications, unauthorized remote access tools, cryptocurrency mining software, and any software that disables or bypasses security controls. Personal cloud storage applications must not be used to store or sync company files. AI tools that have not been approved by IT must not be used with company or client data.
+
+5. UPDATES AND PATCHING
+Operating system and application updates are pushed automatically by IT and should be installed promptly when prompted. Employees must restart their laptops at least once per week to complete updates. Delaying security updates for more than 7 days may result in the laptop being restricted from internal systems until updated.
+
+6. REMOVING SOFTWARE
+Employees may uninstall approved software through the software portal. Software installed by IT for security or management purposes must not be removed. If software is causing problems, contact the IT helpdesk instead of attempting to modify system settings.

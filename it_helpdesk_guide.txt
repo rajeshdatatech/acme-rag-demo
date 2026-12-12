@@ -1,0 +1,20 @@
+ACME CORPORATION — IT HELPDESK GUIDE
+Effective: January 1, 2026
+
+1. HELPDESK HOURS
+The IT helpdesk is open Monday to Friday, 8:00 AM to 6:00 PM Central Time, excluding company holidays. Walk-up support is available at the IT desk on the second floor during the same hours. Outside these hours, urgent issues affecting business operations are handled by the on-call engineer.
+
+2. RAISING A SUPPORT TICKET
+The fastest way to get help is to submit a ticket through the IT portal. Select the category that best matches your issue, describe the problem, include any error messages exactly as shown, and state what you were doing when the problem occurred. You will receive a ticket number by email, which you should quote in any follow-up. For password resets, use the self-service password portal instead of raising a ticket.
+
+3. PRIORITY LEVELS AND RESPONSE TIMES
+Tickets are assigned a priority based on business impact. Critical issues, where a whole team or system is down, receive a response within 1 hour. High-priority issues, where an individual cannot work, receive a response within 4 business hours. Medium-priority issues receive a response within 1 business day. Low-priority requests, such as software installs and how-to questions, receive a response within 2 business days.
+
+4. BEFORE YOU CONTACT THE HELPDESK
+Many common issues can be resolved quickly: restart your laptop, check that cables and Wi-Fi are connected, confirm that caps lock is off when entering passwords, and try the self-service password portal for login problems. Checking these first helps the helpdesk resolve your ticket faster.
+
+5. ESCALATION
+If your ticket has not received a response within the target time, reply to the ticket email requesting an update, or call the helpdesk and quote your ticket number. If the issue is blocking urgent work, inform your manager, who may escalate through the IT service manager. Do not raise duplicate tickets for the same issue, as this slows down resolution.
+
+6. FEEDBACK
+When your ticket is resolved, you will receive a short satisfaction survey. Feedback is reviewed weekly by the IT team and used to improve support. If the problem returns, reopen the original ticket rather than creating a new one, so the full history is available.

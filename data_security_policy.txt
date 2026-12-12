@@ -1,0 +1,20 @@
+ACME CORPORATION — DATA SECURITY POLICY
+Effective: January 1, 2026
+
+1. DATA CLASSIFICATION
+ACME data is classified into four levels: Public, Internal, Confidential, and Restricted. Public data may be shared freely. Internal data is for employees only. Confidential data, such as client information and financial records, must only be shared with those who need it for their work. Restricted data, such as passwords and personal identification numbers, must never be shared or stored in plain text.
+
+2. HANDLING COMPANY DATA
+Company and client data must only be stored in approved systems, such as the company file share and approved cloud storage. Data must not be copied to personal email, personal cloud storage, or personal devices. Confidential documents must be encrypted when sent outside ACME, and recipients must be verified before sending.
+
+3. EMAIL AND PHISHING
+Employees must be alert to phishing emails that attempt to steal passwords or payment information. Check the sender's address carefully, do not click unexpected links or attachments, and never enter your password on a page reached from an email link. Suspected phishing emails must be reported using the Report Phishing button in Outlook. Do not forward suspected phishing emails to colleagues.
+
+4. PASSWORDS AND ACCESS
+Passwords must be unique, at least 12 characters, and never shared with anyone, including IT staff. Multi-factor authentication is required for all remote access and must be approved only for logins you initiated yourself. Access to systems is granted on a need-to-know basis and is removed when employees change roles or leave ACME.
+
+5. REMOVABLE MEDIA
+USB drives and external hard drives must not be used to store or transfer company data unless they are encrypted and approved by IT. Found USB devices must never be plugged into a company laptop; hand them to IT instead. Printing confidential documents should be avoided; where necessary, collect printouts immediately and shred them when no longer needed.
+
+6. REPORTING INCIDENTS
+Suspected security incidents — including lost devices, accidental data sharing, or suspicious account activity — must be reported to the IT helpdesk immediately. Prompt reporting allows ACME to contain incidents and protect clients. Employees will not be penalized for reporting incidents in good faith, even if they made a mistake.
