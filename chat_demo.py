@@ -1,4 +1,5 @@
 import os
+import re
 import chromadb
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -9,13 +10,11 @@ client_llm = OpenAI()
 client = chromadb.PersistentClient(path="./chroma_db")
 collection = client.get_collection("acme_docs")
 
-# --- Synonym map: words users say -> words in the docs ---
 SYNONYMS = {
     "sick leaves": "sick days",
     "sick holidays": "sick days",
     "sick leave": "sick days",
     "annual leave": "vacation days",
-    "holidays": "vacation days",
     "work from home": "remote work",
     "wfh": "remote work",
     "reimbursement": "expense policy",
@@ -40,13 +39,18 @@ while True:
     if not question:
         continue
 
+    # Strip leading numbering like "1. " if the user typed it
+    question = re.sub(r"^\d+\.\s*", "", question)
+
     search_question = expand_synonyms(question)
     results = collection.query(query_texts=[search_question], n_results=5)
     top_score = 1 - results["distances"][0][0]
     top_source = results["metadatas"][0][0]["source"]
-    top_chunk = results["documents"][0][0]
 
-    # --- Zone 3: no match ---
+    # --- Send top 3 chunks to the LLM, not just top 1 ---
+    top_chunks = results["documents"][0][:3]
+    context = "\n\n---\n\n".join(top_chunks)
+
     if top_score < 0.2:
         print(f"Bot: I don't know. (top score {top_score:.2f} — no match)\n")
         continue
@@ -55,15 +59,13 @@ while True:
         model="gpt-4o-mini",
         messages=[
             {"role": "system", "content": "Answer only from the policy text below. The user may use synonyms for the same topic (for example, 'sick leaves' or 'sick holidays' means sick days). If the policy covers that topic, answer it. Only say 'I don't know' if the policy does not cover the topic at all."},
-            {"role": "user", "content": f"Policy:\n{top_chunk}\n\nQuestion: {search_question}"},
+            {"role": "user", "content": f"Policy:\n{context}\n\nQuestion: {search_question}"},
         ],
     )
     answer = response.choices[0].message.content
 
-    # --- Zone 2: gray zone — clarify, then answer ---
     if top_score < 0.3:
         print(f"Bot: Did you mean the {top_source.replace('_', ' ').replace('.txt', '')}? {answer}")
-    # --- Zone 1: confident — answer directly ---
     else:
         print(f"Bot: {answer}")
 
