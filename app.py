@@ -21,13 +21,16 @@ SYNONYMS = {
     "claims": "expense policy",
 }
 
-DOCS = [
-    "sample_doc.txt (sick leave)", "vacation_policy.txt",
-    "remote_work_policy.txt", "expense_policy.txt",
-    "it_password_policy.txt", "benefits_overview.txt",
-    "parental_leave_policy.txt", "vpn_setup_guide.txt",
-    "laptop_policy.txt", "software_install_policy.txt",
-    "it_helpdesk_guide.txt", "data_security_policy.txt",
+HR_DOCS = ["Sick leave policy", "Vacation policy", "Remote work policy",
+           "Expense policy", "Benefits overview", "Parental leave policy"]
+IT_DOCS = ["Password & MFA policy", "VPN setup guide", "Laptop policy",
+           "Software install policy", "IT helpdesk guide", "Data security policy"]
+
+EXAMPLES = [
+    "How many paid holidays do we get?",
+    "How do I connect to the VPN?",
+    "sick leaves?",
+    "What is the gym membership policy?",
 ]
 
 def expand_synonyms(question):
@@ -58,29 +61,132 @@ def ask(question):
         answer = f"Did you mean {top_source.replace('_', ' ').replace('.txt', '')}?\n\n{answer}"
     return answer, top_source, top_score
 
-st.set_page_config(page_title="ACME HR/IT Helpdesk Bot")
-st.title("ACME HR/IT Helpdesk Bot")
-st.caption("Ask about HR and IT policies. Answers come only from the 12 company docs — 19/20 on the eval.")
+st.set_page_config(page_title="ACME Helpdesk Bot", page_icon="🤖", layout="centered")
+
+st.markdown(
+    """
+    <style>
+    @keyframes floaty { 0%,100% { transform: translateY(0); }
+                        50% { transform: translateY(-8px); } }
+    @keyframes blink { 0%,92%,100% { transform: scaleY(1); }
+                       95% { transform: scaleY(0.1); } }
+    @keyframes wave { 0%,100% { transform: rotate(0deg); }
+                      50% { transform: rotate(-28deg); } }
+    @keyframes glow { 0%,100% { opacity:.45; } 50% { opacity:1; } }
+    .hero {
+        background: linear-gradient(135deg, #1f3a93 0%, #6a1b9a 100%);
+        padding: 22px 28px; border-radius: 16px; color: white;
+        margin-bottom: 16px; display:flex; align-items:center; gap:22px;
+    }
+    .hero h1 { color:white; margin:0; font-size:30px; }
+    .hero p { color:#e3e8ff; margin:6px 0 0 0; font-size:15px; }
+    .bot-wrap { animation: floaty 3s ease-in-out infinite; flex-shrink:0; }
+    .bot-eye { transform-origin:center; transform-box:fill-box;
+               animation: blink 4s infinite; }
+    .bot-arm { transform-origin:88% 18%; transform-box:fill-box;
+               animation: wave 1.6s ease-in-out infinite; }
+    .bot-antenna { animation: glow 1.4s ease-in-out infinite; }
+    .source-box {
+        background:#eef2ff; border-left:4px solid #1f3a93;
+        padding:8px 12px; border-radius:8px; font-size:14px;
+        color:#1f3a93; margin-top:8px;
+    }
+    </style>
+    <div class="hero">
+      <div class="bot-wrap">
+        <svg width="110" height="110" viewBox="0 0 200 200">
+          <line x1="100" y1="18" x2="100" y2="42" stroke="#ffb300" stroke-width="5"/>
+          <circle class="bot-antenna" cx="100" cy="14" r="9" fill="#ffb300"/>
+          <rect x="42" y="42" width="116" height="92" rx="26" fill="#ffffff"/>
+          <rect x="54" y="56" width="92" height="64" rx="18" fill="#dbe7ff"/>
+          <circle class="bot-eye" cx="82" cy="84" r="9" fill="#1f3a93"/>
+          <circle class="bot-eye" cx="118" cy="84" r="9" fill="#1f3a93"/>
+          <path d="M82 104 Q100 118 118 104" stroke="#1f3a93" stroke-width="5"
+                fill="none" stroke-linecap="round"/>
+          <circle cx="66" cy="100" r="6" fill="#ff9db0" opacity=".8"/>
+          <circle cx="134" cy="100" r="6" fill="#ff9db0" opacity=".8"/>
+          <rect x="70" y="140" width="60" height="38" rx="14" fill="#ffb300"/>
+          <circle cx="100" cy="159" r="9" fill="#6a1b9a"/>
+          <g class="bot-arm">
+            <line x1="130" y1="148" x2="166" y2="112" stroke="#ffffff"
+                  stroke-width="13" stroke-linecap="round"/>
+            <circle cx="169" cy="108" r="11" fill="#ffb300"/>
+          </g>
+          <line x1="70" y1="148" x2="44" y2="172" stroke="#ffffff"
+                stroke-width="13" stroke-linecap="round"/>
+          <circle cx="42" cy="175" r="11" fill="#ffb300"/>
+        </svg>
+      </div>
+      <div>
+        <h1>ACME HR/IT Helpdesk Bot</h1>
+        <p>Hi! Ask me about HR or IT policies. Every answer comes only
+        from company documents, with its source and score. If the docs
+        don't cover it, I say "I don't know" instead of guessing.</p>
+      </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+c1, c2, c3, c4 = st.columns(4)
+c1.metric("Policy documents", "12")
+c2.metric("Indexed chunks", "86")
+c3.metric("Eval score", "19/20")
+c4.metric("Guardrail", "2-layer")
 
 with st.sidebar:
-    st.header("Knowledge base (12 docs)")
-    for doc in DOCS:
-        st.write("- " + doc)
+    st.header("📚 Knowledge base")
+    st.subheader("HR policies")
+    for doc in HR_DOCS:
+        st.write("• " + doc)
+    st.subheader("IT policies")
+    for doc in IT_DOCS:
+        st.write("• " + doc)
+    st.divider()
+    if st.button("🗑️ Clear chat"):
+        st.session_state.messages = []
+        st.rerun()
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
+if "pending" not in st.session_state:
+    st.session_state.pending = None
+
+st.write("**Try an example:**")
+cols = st.columns(len(EXAMPLES))
+for col, example in zip(cols, EXAMPLES):
+    if col.button(example):
+        st.session_state.pending = example
 
 for msg in st.session_state.messages:
-    with st.chat_message(msg["role"]):
+    with st.chat_message(msg["role"],
+                         avatar="🧑" if msg["role"] == "user" else "🤖"):
         st.write(msg["content"])
+        if msg.get("source"):
+            st.markdown(
+                f'<div class="source-box">📄 Source: <b>{msg["source"]}</b>'
+                f' &nbsp;·&nbsp; 🎯 Score: <b>{msg["score"]:.2f}</b></div>',
+                unsafe_allow_html=True,
+            )
 
 question = st.chat_input("Ask a policy question...")
+if st.session_state.pending:
+    question = st.session_state.pending
+    st.session_state.pending = None
+
 if question:
     st.session_state.messages.append({"role": "user", "content": question})
-    with st.chat_message("user"):
+    with st.chat_message("user", avatar="🧑"):
         st.write(question)
-    answer, source, score = ask(question)
-    full = f"{answer}\n\n*Source: {source} · score {score:.2f}*"
-    st.session_state.messages.append({"role": "assistant", "content": full})
-    with st.chat_message("assistant"):
-        st.write(full)
+    with st.spinner("🤖 Searching 86 policy chunks..."):
+        answer, source, score = ask(question)
+    st.session_state.messages.append(
+        {"role": "assistant", "content": answer, "source": source, "score": score}
+    )
+    with st.chat_message("assistant", avatar="🤖"):
+        st.write(answer)
+        st.markdown(
+            f'<div class="source-box">📄 Source: <b>{source}</b>'
+            f' &nbsp;·&nbsp; 🎯 Score: <b>{score:.2f}</b></div>',
+            unsafe_allow_html=True,
+        )
