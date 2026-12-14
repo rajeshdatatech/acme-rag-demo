@@ -96,12 +96,10 @@ def ask(question):
         "Only say 'I don't know' if the policy does not cover the topic at all."
         f"\n\nPolicy:\n{context}\n\nQuestion: {search_question}"
     )
-    response = client_llm.models.generate_content(
+    stream = client_llm.models.generate_content_stream(
         model="gemini-3.5-flash", contents=prompt
     )
-    answer = response.text
-    if top_score < 0.3:
-        answer = f"Did you mean {top_source.replace('_', ' ').replace('.txt', '')}?\n\n{answer}"
+    answer = (chunk.text for chunk in stream if chunk.text)
     return answer, top_source, top_score
 
 st.set_page_config(page_title="ACME Helpdesk Bot", page_icon="🤖", layout="centered")
@@ -221,15 +219,19 @@ if question:
     st.session_state.messages.append({"role": "user", "content": question})
     with st.chat_message("user", avatar="🧑"):
         st.write(question)
-    with st.spinner("🤖 Searching 86 policy chunks..."):
-        answer, source, score = ask(question)
-    st.session_state.messages.append(
-        {"role": "assistant", "content": answer, "source": source, "score": score}
-    )
     with st.chat_message("assistant", avatar="🤖"):
-        st.write(answer)
+        with st.spinner("🤖 Searching 86 policy chunks..."):
+            answer, source, score = ask(question)
+        if isinstance(answer, str):
+            st.write(answer)
+            final_answer = answer
+        else:
+            final_answer = st.write_stream(answer)
         st.markdown(
             f'<div class="source-box">📄 Source: <b>{source}</b>'
             f' &nbsp;·&nbsp; 🎯 Score: <b>{score:.2f}</b></div>',
             unsafe_allow_html=True,
         )
+    st.session_state.messages.append(
+        {"role": "assistant", "content": final_answer, "source": source, "score": score}
+    )
