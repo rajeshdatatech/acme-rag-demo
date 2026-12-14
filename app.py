@@ -1,14 +1,54 @@
+import os
 import re
 import streamlit as st
 import chromadb
-from dotenv import load_dotenv
 from openai import OpenAI
 
-load_dotenv()
-client_llm = OpenAI()
+# API key: Streamlit Cloud secrets first, then local .env / environment
+try:
+    api_key = st.secrets["OPENAI_API_KEY"]
+except Exception:
+    from dotenv import load_dotenv
+    load_dotenv()
+    api_key = os.getenv("OPENAI_API_KEY")
 
-client = chromadb.PersistentClient(path="./chroma_db")
-collection = client.get_collection("acme_docs")
+client_llm = OpenAI(api_key=api_key)
+
+DOC_FILES = [
+    "sample_doc.txt", "vacation_policy.txt", "remote_work_policy.txt",
+    "expense_policy.txt", "it_password_policy.txt", "benefits_overview.txt",
+    "parental_leave_policy.txt", "vpn_setup_guide.txt", "laptop_policy.txt",
+    "software_install_policy.txt", "it_helpdesk_guide.txt",
+    "data_security_policy.txt",
+]
+
+@st.cache_resource
+def get_collection():
+    client = chromadb.PersistentClient(path="./chroma_db")
+    try:
+        return client.get_collection("acme_docs")
+    except Exception:
+        pass
+    # First run (e.g. Streamlit Cloud): build the index from the docs
+    collection = client.create_collection(
+        "acme_docs", metadata={"hnsw:space": "cosine"}
+    )
+    ids, documents, metadatas = [], [], []
+    for filename in DOC_FILES:
+        with open(filename) as f:
+            text = f.read()
+        chunks = re.split(r"\n(?=\d+\.\s+[A-Z])", text)
+        for i, chunk in enumerate(chunks):
+            chunk = chunk.strip()
+            if len(chunk) < 50:
+                continue
+            ids.append(f"{filename}-{i}")
+            documents.append(chunk)
+            metadatas.append({"source": filename})
+    collection.add(ids=ids, documents=documents, metadatas=metadatas)
+    return collection
+
+collection = get_collection()
 
 SYNONYMS = {
     "sick leaves": "sick days",
