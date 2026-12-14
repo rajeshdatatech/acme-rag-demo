@@ -1,4 +1,4 @@
 streamlit
 chromadb
-openai
+google-genai
 python-dotenv

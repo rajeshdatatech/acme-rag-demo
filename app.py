@@ -2,17 +2,17 @@ import os
 import re
 import streamlit as st
 import chromadb
-from openai import OpenAI
+from google import genai
 
 # API key: Streamlit Cloud secrets first, then local .env / environment
 try:
-    api_key = st.secrets["OPENAI_API_KEY"]
+    api_key = st.secrets["GEMINI_API_KEY"]
 except Exception:
     from dotenv import load_dotenv
     load_dotenv()
-    api_key = os.getenv("OPENAI_API_KEY")
+    api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
 
-client_llm = OpenAI(api_key=api_key)
+client_llm = genai.Client(api_key=api_key)
 
 DOC_FILES = [
     "sample_doc.txt", "vacation_policy.txt", "remote_work_policy.txt",
@@ -89,14 +89,17 @@ def ask(question):
     if top_score < 0.2:
         return "I don't know", top_source, top_score
     context = "\n\n---\n\n".join(results["documents"][0][:3])
-    response = client_llm.chat.completions.create(
-        model="gpt-4o-mini",
-        messages=[
-            {"role": "system", "content": "Answer only from the policy text below. The user may use synonyms for the same topic (for example, 'sick leaves' or 'sick holidays' means sick days). If the policy covers that topic, answer it. Only say 'I don't know' if the policy does not cover the topic at all."},
-            {"role": "user", "content": f"Policy:\n{context}\n\nQuestion: {search_question}"},
-        ],
+    prompt = (
+        "Answer only from the policy text below. The user may use synonyms "
+        "for the same topic (for example, 'sick leaves' or 'sick holidays' "
+        "means sick days). If the policy covers that topic, answer it. "
+        "Only say 'I don't know' if the policy does not cover the topic at all."
+        f"\n\nPolicy:\n{context}\n\nQuestion: {search_question}"
     )
-    answer = response.choices[0].message.content
+    response = client_llm.models.generate_content(
+        model="gemini-3.5-flash", contents=prompt
+    )
+    answer = response.text
     if top_score < 0.3:
         answer = f"Did you mean {top_source.replace('_', ' ').replace('.txt', '')}?\n\n{answer}"
     return answer, top_source, top_score
