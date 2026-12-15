@@ -106,7 +106,7 @@ def ask(question, model_choice):
     )
     key = KEYS.get(model_choice)
     if not key:
-        answer = f"⚠️ {model_choice} is not configured yet. Please choose another model in the sidebar."
+        answer = f"⚠️ {model_choice} is not configured yet. Please choose another model above."
         return answer, top_source, top_score
     if model_choice.startswith("Gemini"):
         client = genai.Client(api_key=key)
@@ -246,9 +246,10 @@ for msg in st.session_state.messages:
                          avatar="🧑" if msg["role"] == "user" else "🤖"):
         st.write(msg["content"])
         if msg.get("source"):
+            model_part = f' &nbsp;·&nbsp; 🧠 {msg["model"]}' if msg.get("model") else ""
             st.markdown(
                 f'<div class="source-box">📄 Source: <b>{msg["source"]}</b>'
-                f' &nbsp;·&nbsp; 🎯 Score: <b>{msg["score"]:.2f}</b></div>',
+                f' &nbsp;·&nbsp; 🎯 Score: <b>{msg["score"]:.2f}</b>{model_part}</div>',
                 unsafe_allow_html=True,
             )
 
@@ -262,22 +263,47 @@ if question:
     with st.chat_message("user", avatar="🧑"):
         st.write(question)
     with st.chat_message("assistant", avatar="🤖"):
-        with st.status("🤖 Processing your question...", expanded=True) as status:
-            st.write("🔍 Searching 86 policy chunks...")
+        # Visible signal from click until the first word arrives.
+        # (The model call only starts when the stream is consumed below,
+        # so this placeholder must stay up during write_stream, not before it.)
+        processing = st.empty()
+        processing.info("🤖 Processing your question... 🔍 Searching 86 policy chunks...")
+        try:
             answer, source, score = ask(question, model_choice)
-            st.write(f"📄 Found: {source} (score {score:.2f})")
-            st.write(f"✍️ Generating answer with {model_choice}...")
-            status.update(label=f"✍️ Generating answer with {model_choice}...", state="running", expanded=False)
+        except Exception:
+            answer = f"⚠️ {model_choice} could not answer right now. Please choose another model above."
+            source, score = "no source", 0.0
+        processing.info(
+            f"🤖 Processing... 📄 Found: {source} (score {score:.2f}) "
+            f"· ✍️ Generating answer with {model_choice}..."
+        )
         if isinstance(answer, str):
+            processing.empty()
             st.write(answer)
             final_answer = answer
         else:
-            final_answer = st.write_stream(answer)
+            def stream_with_signal():
+                first = True
+                try:
+                    for chunk in answer:
+                        if first:
+                            processing.empty()
+                            first = False
+                        yield chunk
+                except Exception:
+                    processing.empty()
+                    yield (f"⚠️ {model_choice} could not answer right now. "
+                           "Please choose another model above.")
+                if first:
+                    processing.empty()
+                    yield "I don't know"
+            final_answer = st.write_stream(stream_with_signal())
         st.markdown(
             f'<div class="source-box">📄 Source: <b>{source}</b>'
             f' &nbsp;·&nbsp; 🎯 Score: <b>{score:.2f}</b> &nbsp;·&nbsp; 🧠 {model_choice}</div>',
             unsafe_allow_html=True,
         )
     st.session_state.messages.append(
-        {"role": "assistant", "content": final_answer, "source": source, "score": score}
+        {"role": "assistant", "content": final_answer, "source": source,
+         "score": score, "model": model_choice}
     )
