@@ -3,16 +3,24 @@ import re
 import streamlit as st
 import chromadb
 from google import genai
+from openai import OpenAI
+from anthropic import Anthropic
 
-# API key: Streamlit Cloud secrets first, then local .env / environment
-try:
-    api_key = st.secrets["GEMINI_API_KEY"]
-except Exception:
-    from dotenv import load_dotenv
-    load_dotenv()
-    api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+# API keys: Streamlit Cloud secrets first, then local .env / environment
+from dotenv import load_dotenv
+load_dotenv()
 
-client_llm = genai.Client(api_key=api_key)
+def get_key(name):
+    try:
+        return st.secrets[name]
+    except Exception:
+        return os.getenv(name)
+
+KEYS = {
+    "Gemini (free)": get_key("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY"),
+    "OpenAI": get_key("OPENAI_API_KEY"),
+    "Claude": get_key("ANTHROPIC_API_KEY"),
+}
 
 DOC_FILES = [
     "sample_doc.txt", "vacation_policy.txt", "remote_work_policy.txt",
@@ -80,7 +88,7 @@ def expand_synonyms(question):
             q = q.replace(user_word, doc_word)
     return q
 
-def ask(question):
+def ask(question, model_choice):
     question = re.sub(r"^\d+\.\s*", "", question.strip())
     search_question = expand_synonyms(question)
     results = collection.query(query_texts=[search_question], n_results=5)
@@ -96,10 +104,34 @@ def ask(question):
         "Only say 'I don't know' if the policy does not cover the topic at all."
         f"\n\nPolicy:\n{context}\n\nQuestion: {search_question}"
     )
-    stream = client_llm.models.generate_content_stream(
-        model="gemini-3.5-flash", contents=prompt
-    )
-    answer = (chunk.text for chunk in stream if chunk.text)
+    key = KEYS.get(model_choice)
+    if not key:
+        answer = f"⚠️ {model_choice} is not configured yet. Please choose another model in the sidebar."
+        return answer, top_source, top_score
+    if model_choice.startswith("Gemini"):
+        client = genai.Client(api_key=key)
+        stream = client.models.generate_content_stream(
+            model="gemini-3.5-flash", contents=prompt
+        )
+        answer = (chunk.text for chunk in stream if chunk.text)
+    elif model_choice == "OpenAI":
+        client = OpenAI(api_key=key)
+        stream = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[{"role": "user", "content": prompt}],
+            stream=True,
+        )
+        answer = (chunk.choices[0].delta.content or "" for chunk in stream)
+    else:  # Claude
+        client = Anthropic(api_key=key)
+        def claude_stream():
+            with client.messages.stream(
+                model="claude-haiku-4-5",
+                max_tokens=1024,
+                messages=[{"role": "user", "content": prompt}],
+            ) as stream:
+                yield from stream.text_stream
+        answer = claude_stream()
     return answer, top_source, top_score
 
 st.set_page_config(page_title="ACME Helpdesk Bot", page_icon="🤖", layout="centered")
@@ -176,6 +208,15 @@ c3.metric("Eval score", "19/20")
 c4.metric("Guardrail", "2-layer")
 
 with st.sidebar:
+    st.header("🧠 Choose AI model")
+    model_choice = st.radio(
+        "Model",
+        ["Gemini (free)", "OpenAI", "Claude"],
+        index=0,
+        help="Same documents and guardrail — only the answering model changes.",
+    )
+    st.caption("Gemini is free. OpenAI and Claude use the owner's API credits.")
+    st.divider()
     st.header("📚 Knowledge base")
     st.subheader("HR policies")
     for doc in HR_DOCS:
@@ -220,8 +261,12 @@ if question:
     with st.chat_message("user", avatar="🧑"):
         st.write(question)
     with st.chat_message("assistant", avatar="🤖"):
-        with st.spinner("🤖 Searching 86 policy chunks..."):
-            answer, source, score = ask(question)
+        with st.status("🤖 Processing your question...", expanded=True) as status:
+            st.write("🔍 Searching 86 policy chunks...")
+            answer, source, score = ask(question, model_choice)
+            st.write(f"📄 Found: {source} (score {score:.2f})")
+            st.write(f"✍️ Generating answer with {model_choice}...")
+            status.update(label=f"✍️ Generating answer with {model_choice}...", state="running", expanded=False)
         if isinstance(answer, str):
             st.write(answer)
             final_answer = answer
@@ -229,7 +274,7 @@ if question:
             final_answer = st.write_stream(answer)
         st.markdown(
             f'<div class="source-box">📄 Source: <b>{source}</b>'
-            f' &nbsp;·&nbsp; 🎯 Score: <b>{score:.2f}</b></div>',
+            f' &nbsp;·&nbsp; 🎯 Score: <b>{score:.2f}</b> &nbsp;·&nbsp; 🧠 {model_choice}</div>',
             unsafe_allow_html=True,
         )
     st.session_state.messages.append(
