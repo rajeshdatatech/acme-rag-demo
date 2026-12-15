@@ -208,15 +208,6 @@ c3.metric("Eval score", "19/20")
 c4.metric("Guardrail", "2-layer")
 
 with st.sidebar:
-    st.header("🧠 Choose AI model")
-    model_choice = st.radio(
-        "Model",
-        ["Gemini (free)", "OpenAI", "Claude"],
-        index=0,
-        help="Same documents and guardrail — only the answering model changes.",
-    )
-    st.caption("Gemini is free. OpenAI and Claude use the owner's API credits.")
-    st.divider()
     st.header("📚 Knowledge base")
     st.subheader("HR policies")
     for doc in HR_DOCS:
@@ -233,6 +224,16 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 if "pending" not in st.session_state:
     st.session_state.pending = None
+
+st.write("**🧠 Choose AI model:**")
+model_choice = st.radio(
+    "Choose AI model",
+    ["Gemini (free)", "OpenAI", "Claude"],
+    index=0,
+    horizontal=True,
+    label_visibility="collapsed",
+    help="Same documents and guardrail — only the answering model changes. Gemini is free; OpenAI and Claude use the owner's API credits.",
+)
 
 st.write("**Try an example:**")
 cols = st.columns(len(EXAMPLES))
