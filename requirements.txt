@@ -4,5 +4,5 @@ google-genai
 openai
 anthropic
 python-dotenv
-tokenizers==0.20.3
+tokenizers<1.0
 onnxruntime
