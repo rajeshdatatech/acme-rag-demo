@@ -32,9 +32,20 @@ def draft_reply(data, flags):
             f"If passed, say under final approval, never say paid."}])
     return r.choices[0].message.content.strip()
 
-st.set_page_config(page_title="Triage Agent", page_icon="🤖")
-st.title("🤖 Invoice / Ticket Triage Agent")
-st.write("LLM extracts and drafts · deterministic code checks · human approves. Eval: **5/5**")
+st.set_page_config(page_title="Triage Agent", page_icon="🤖", layout="centered")
+st.markdown("""
+<style>
+@keyframes floaty {0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.hero{background:linear-gradient(135deg,#1f3a93 0%,#6a1b9a 100%);padding:22px 28px;border-radius:16px;color:white;margin-bottom:16px;display:flex;align-items:center;gap:22px}
+.hero h1{color:white;margin:0;font-size:30px}.hero p{color:#e3e8ff;margin:6px 0 0;font-size:15px}
+.bot{font-size:72px;animation:floaty 3s ease-in-out infinite}
+</style>
+<div class="hero"><div class="bot">🤖</div><div>
+<h1>Invoice / Ticket Triage Agent</h1>
+<p>LLM extracts and drafts · deterministic code checks · human approves. Nothing is auto-paid or auto-sent.</p>
+</div></div>""", unsafe_allow_html=True)
+c1,c2,c3,c4=st.columns(4)
+c1.metric("Steps","4");c2.metric("Eval score","5/5");c3.metric("Checks","4 rules");c4.metric("Human approval","Required")
 
 examples = {
  "Duplicate invoice": "Hi team, attached is invoice INV-1042 from CloudHost Inc for $1,250.00, due Jan 5, 2027, for December server hosting. Please process.",
