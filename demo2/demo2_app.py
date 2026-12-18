@@ -1,13 +1,24 @@
 import os, json, streamlit as st
 from dotenv import load_dotenv
 from openai import OpenAI
+from google import genai
+from anthropic import Anthropic
 from triage_check import check_invoice
 
 load_dotenv(os.path.expanduser("~/demos/.env"))
-def get_key():
-    try: return st.secrets["OPENAI_API_KEY"]
-    except Exception: return os.getenv("OPENAI_API_KEY")
-client = OpenAI(api_key=get_key())
+def get_key(name):
+    try: return st.secrets[name]
+    except Exception: return os.getenv(name)
+KEYS={"Gemini (free)":get_key("GEMINI_API_KEY"),"OpenAI":get_key("OPENAI_API_KEY"),"Claude":get_key("ANTHROPIC_API_KEY")}
+def llm(prompt, model, json_mode=False):
+    key=KEYS.get(model)
+    if not key: raise RuntimeError(f"{model} not configured")
+    if model.startswith("Gemini"):
+        return genai.Client(api_key=key).models.generate_content(model="gemini-3.5-flash",contents=prompt).text
+    if model=="OpenAI":
+        kw={"response_format":{"type":"json_object"}} if json_mode else {}
+        return OpenAI(api_key=key).chat.completions.create(model="gpt-4o-mini",messages=[{"role":"user","content":prompt}],**kw).choices[0].message.content
+    return Anthropic(api_key=key).messages.create(model="claude-haiku-4-5",max_tokens=1024,messages=[{"role":"user","content":prompt}]).content[0].text
 
 SYSTEM_PROMPT = """Extract structured data from an invoice or support ticket.
 Return ONLY JSON: {"type":"invoice" or "ticket","vendor_or_customer":string or null,
@@ -16,21 +27,14 @@ Return ONLY JSON: {"type":"invoice" or "ticket","vendor_or_customer":string or n
 "category":string or null,"summary":one short sentence}
 Missing field = null. NEVER guess. $ means USD."""
 
-def extract(text):
-    r = client.chat.completions.create(model="gpt-4o-mini",
-        response_format={"type":"json_object"},
-        messages=[{"role":"system","content":SYSTEM_PROMPT},
-                  {"role":"user","content":text}])
-    return json.loads(r.choices[0].message.content)
+def extract(text, model):
+    out=llm(SYSTEM_PROMPT+"\n\n"+text, model, json_mode=True)
+    out=out.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+    return json.loads(out)
 
-def draft_reply(data, flags):
+def draft_reply(data, flags, model):
     status = "FLAGGED: " + "; ".join(flags) if flags else "All checks passed"
-    r = client.chat.completions.create(model="gpt-4o-mini",
-        messages=[{"role":"user","content":
-            f"Draft a short professional reply (3-4 lines). Data: {json.dumps(data)} "
-            f"Check: {status}. If flagged, say reviewing, never promise payment. "
-            f"If passed, say under final approval, never say paid."}])
-    return r.choices[0].message.content.strip()
+    return llm(f"Draft a short professional reply (3-4 lines). Data: {json.dumps(data)} Check: {status}. If flagged, say reviewing, never promise payment. If passed, say under final approval, never say paid.", model).strip()
 
 st.set_page_config(page_title="Triage Agent", page_icon="🤖", layout="centered")
 st.markdown("""
@@ -52,14 +56,16 @@ examples = {
  "Clean invoice": "Invoice INV-4002 from OfficeSupply Co for $300.00, due Jan 10, 2027, for office chairs.",
  "VPN ticket": "From: Maria Lopez. Our VPN stopped working for the whole Dallas office this morning, 40 people cannot connect. Please help urgently.",
 }
+st.write("**🧠 Choose AI model:**")
+model_choice = st.radio("Choose AI model", ["Gemini (free)", "OpenAI", "Claude"], index=1, horizontal=True, label_visibility="collapsed")
 choice = st.selectbox("Try an example, or paste your own below:", list(examples))
 text = st.text_area("Incoming invoice / ticket:", value=examples[choice], height=110)
 
 if st.button("Run triage"):
     with st.spinner("Extracting → checking → drafting..."):
-        data = extract(text)
+        data = extract(text, model_choice)
         flags = check_invoice(data) if data.get("type") == "invoice" else []
-        reply = draft_reply(data, flags)
+        reply = draft_reply(data, flags, model_choice)
     st.session_state.result = (data, flags, reply)
 
 if "result" in st.session_state:
