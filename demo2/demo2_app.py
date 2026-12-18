@@ -14,7 +14,8 @@ def llm(prompt, model, json_mode=False):
     key=KEYS.get(model)
     if not key: raise RuntimeError(f"{model} not configured")
     if model.startswith("Gemini"):
-        return genai.Client(api_key=key).models.generate_content(model="gemini-3.5-flash",contents=prompt).text
+        client=genai.Client(api_key=key)
+        return client.models.generate_content(model="gemini-3.5-flash",contents=prompt).text
     if model=="OpenAI":
         kw={"response_format":{"type":"json_object"}} if json_mode else {}
         return OpenAI(api_key=key).chat.completions.create(model="gpt-4o-mini",messages=[{"role":"user","content":prompt}],**kw).choices[0].message.content
@@ -63,10 +64,13 @@ text = st.text_area("Incoming invoice / ticket:", value=examples[choice], height
 
 if st.button("Run triage"):
     with st.spinner("Extracting → checking → drafting..."):
-        data = extract(text, model_choice)
-        flags = check_invoice(data) if data.get("type") == "invoice" else []
-        reply = draft_reply(data, flags, model_choice)
-    st.session_state.result = (data, flags, reply)
+        try:
+            data = extract(text, model_choice)
+            flags = check_invoice(data) if data.get("type") == "invoice" else []
+            reply = draft_reply(data, flags, model_choice)
+            st.session_state.result = (data, flags, reply)
+        except Exception:
+            st.warning(f"⚠️ {model_choice} could not answer right now. Please choose another model above.")
 
 if "result" in st.session_state:
     data, flags, reply = st.session_state.result
