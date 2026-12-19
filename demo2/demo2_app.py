@@ -1,4 +1,5 @@
-import os, json, streamlit as st
+import os, json, re, datetime, smtplib, streamlit as st
+from email.message import EmailMessage
 from dotenv import load_dotenv
 from openai import OpenAI
 from google import genai
@@ -61,6 +62,7 @@ st.write("**🧠 Choose AI model:**")
 model_choice = st.radio("Choose AI model", ["Gemini (free)", "OpenAI", "Claude"], index=1, horizontal=True, label_visibility="collapsed")
 choice = st.selectbox("Try an example, or paste your own below:", list(examples))
 text = st.text_area("Incoming invoice / ticket:", value=examples[choice], height=110)
+email = st.text_input("Enter your email id — approved reply will be sent to this email:", placeholder="name@company.com")
 
 if st.button("Run triage"):
     with st.spinner("Extracting → checking → drafting..."):
@@ -68,12 +70,12 @@ if st.button("Run triage"):
             data = extract(text, model_choice)
             flags = check_invoice(data) if data.get("type") == "invoice" else []
             reply = draft_reply(data, flags, model_choice)
-            st.session_state.result = (data, flags, reply)
+            st.session_state.result = (data, flags, reply, email)
         except Exception:
             st.warning(f"⚠️ {model_choice} could not answer right now. Please choose another model above.")
 
 if "result" in st.session_state:
-    data, flags, reply = st.session_state.result
+    data, flags, reply, email = st.session_state.result
     st.subheader("1. Extracted (LLM)")
     st.json(data)
     st.subheader("2. Check (deterministic code)")
@@ -86,6 +88,32 @@ if "result" in st.session_state:
     st.subheader("4. Human approval")
     c1, c2 = st.columns(2)
     if c1.button("✅ Approve — send"):
-        st.success("APPROVED — would send")
+        if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email or ""):
+            st.error("Please enter a valid recipient email above first.")
+        else:
+            now=datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            subj=f"Re: {data.get('invoice_number') or data.get('summary') or 'Your request'}"
+            sender=get_key("SENDER_EMAIL"); pwd=get_key("SENDER_APP_PASSWORD")
+            if not sender or not pwd:
+                st.error("Email sender not configured in Secrets (SENDER_EMAIL / SENDER_APP_PASSWORD).")
+            else:
+                try:
+                    msg=EmailMessage(); msg["From"]=sender; msg["To"]=email; msg["Subject"]=subj
+                    msg.set_content(reply+"\n\n---\nCheck result: "+("; ".join(flags) if flags else "PASS")+"\nSent by AI Triage Agent demo")
+                    with smtplib.SMTP_SSL("smtp.gmail.com",465) as s:
+                        s.login(sender,pwd); s.send_message(msg)
+                    st.success("✅ APPROVED — email sent")
+                    st.markdown(f"""**📧 Email receipt**
+- **From:** {sender}
+- **To:** {email}
+- **Subject:** {subj}
+- **Time:** {now}
+- **Status:** Sent ✅ (check inbox / spam)
+- **Check result:** {'FLAGGED: '+'; '.join(flags) if flags else 'PASS'}
+
+**Body sent:**
+> {reply}""")
+                except Exception as e:
+                    st.error(f"Email failed: {e}")
     if c2.button("❌ Reject / hold"):
         st.warning("NOT SENT — human rejected/held")
