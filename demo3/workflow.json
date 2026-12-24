@@ -1,0 +1,329 @@
+{
+  "name": "Demo 3 - Lead Triage Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Contact Acme",
+        "formDescription": "Tell us what you need. We will get back to you soon.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Company"
+            },
+            {
+              "fieldLabel": "Message",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "32d27b5c-6a14-4525-94e0-ccf2b7e9e093",
+      "name": "On form submission",
+      "webhookId": "39a5c383-9936-467d-81f2-1e85dd17f872"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are a lead triage assistant. Read this customer message and reply ONLY with JSON, no extra text:\n{\"summary\": \"one sentence\", \"priority\": \"High or Medium or Low\", \"category\": \"Support or Sales or Billing or Other\"}\n\nName: {{ $json.Name }}\nCompany: {{ $json.Company }}\nMessage: {{ $json.Message }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        288,
+        0
+      ],
+      "id": "1c726ea0-f077-4096-9a7a-f3933fb37140",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "YP1VPuWzLVWDs1vq",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const form = $('On form submission').first().json;\nlet text = $input.first().json.output[0].content[0].text;\ntext = text.replace(/```json|```/g, '').trim();\nconst ai = JSON.parse(text);\nreturn [{ json: {\n  Timestamp: new Date().toISOString(),\n  Name: form.Name,\n  Email: form.Email,\n  Company: form.Company,\n  Message: form.Message,\n  Summary: ai.summary,\n  Priority: ai.priority,\n  Category: ai.category\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        0
+      ],
+      "id": "0b06e20e-f755-4971-83be-b53e111952f7",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1wEJwagAVIQgHilJyh64ZlAAQiYXsUFzJNtXnjfoLses",
+          "mode": "list",
+          "cachedResultName": "Demo 3 - Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wEJwagAVIQgHilJyh64ZlAAQiYXsUFzJNtXnjfoLses/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wEJwagAVIQgHilJyh64ZlAAQiYXsUFzJNtXnjfoLses/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        864,
+        0
+      ],
+      "id": "57117cef-9848-40e2-a05e-50dea1207d72",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "JkCXBTIuEvU1jZtE",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "74ad7cc1-f77d-4c74-aa13-b23873cbb4db",
+              "leftValue": "={{ $('Code in JavaScript').first().json.Priority }}",
+              "rightValue": "High",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1088,
+        0
+      ],
+      "id": "5a349614-f1a3-4792-8709-6ea3b215915e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "rajesh9.tech@gmail.com",
+        "subject": "=High priority lead: {{ $('Code in JavaScript').first().json.Company }}",
+        "emailType": "text",
+        "message": "=Name: {{ $('Code in JavaScript').first().json.Name }} Email: {{ $('Code in JavaScript').first().json.Email }} Company: {{ $('Code in JavaScript').first().json.Company }} Priority: {{ $('Code in JavaScript').first().json.Priority }} Category: {{ $('Code in JavaScript').first().json.Category }} Summary: {{ $('Code in JavaScript').first().json.Summary }} Message: {{ $('Code in JavaScript').first().json.Message }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1264,
+        -128
+      ],
+      "id": "66ced109-5697-4b73-bd54-24f1efb98679",
+      "name": "Send a message",
+      "webhookId": "542f4d34-8b9d-4824-b7d4-42a4d430d9cb",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "TVwqZyiLBYJS3yDi",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3c563f3f-3e69-4671-868f-4f7f3e7cbc72",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b6fe532e3656bf31d8c1547ce9c86a1d36121e1c189e7c79e0012a69d3baf982"
+  },
+  "nodeGroups": [],
+  "id": "6NVmkBXaB8HXOFkE",
+  "tags": []
+}
